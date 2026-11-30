@@ -242,7 +242,7 @@ tr:hover td{background:#faf6ec}
       <h2>Backup</h2>
       <p class="note">Os dados ficam guardados neste navegador (localStorage) <strong>e sincronizados com o servidor do site</strong>.</p>
       <p class="note" id="sync-gestao">Sincronização: a verificar…</p>
-      <p class="note">Gestão ĀTMĀYÂ v2.11 — movimentos separados por conta.</p>
+      <p class="note">Gestão ĀTMĀYÂ v2.12 — comissões deduzem despesas da categoria "Matrículas".</p>
       <button class="primary" onclick="exportJSON()">⇩ Exportar backup (JSON)</button>
       <div style="height:10px"></div>
       <label>Restaurar backup</label>
@@ -772,7 +772,7 @@ function renderBib(){
   const bc=bibCalc();
   const base=baseComissaoBib();
   document.getElementById('tblBib').innerHTML=
-   `<tr><td colspan="3"><b>Base de cálculo:</b> ${eur(base)} (sessões recebidas + formações pagas) — <b>Percentagem:</b> ${db.settings.pctBib}%</td></tr>
+   `<tr><td colspan="3"><b>Base de cálculo:</b> ${eur(base)} (sessões recebidas + formações pagas − despesas da categoria "Matrículas": ${eur(despesasMatriculas())}) — <b>Percentagem:</b> ${db.settings.pctBib}%</td></tr>
     <tr><td colspan="3"><b>Total devido:</b> ${eur(bc.devida)} — <b>Depositado na conta corrente:</b> ${eur(bc.paga)} — <b>Saldo a pagar:</b> <span class="${bc.falta>0.005?'neg':'pos'}">${eur(bc.falta)}</span>${bc.excesso>0.005?` — <b>Excesso entregado:</b> <span class="pos">${eur(bc.excesso)}</span>`:''}</td></tr>
    <tr><th>Data</th><th>Descrição</th><th>Valor</th></tr>`;
   const cid=contaBibId();
@@ -830,10 +830,12 @@ function contaBibId(){
   const c=db.contas.find(x=>x.tipo==='corrente_bib');
   return c?c.id:null;
 }
+function _norm(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+function despesasMatriculas(){return db.despesas.filter(d=>_norm(d.categoria).includes('matricula')).reduce((a,d)=>a+ +d.valor,0);}
 function baseComissaoBib(){
   const recSess=db.sessoes.filter(s=>s.pago).reduce((a,s)=>a+ +s.valor,0);
   const recCursos=db.matriculas.reduce((a,x)=>a+ +x.valorPago,0);
-  return recSess+recCursos;
+  return Math.max(0,recSess+recCursos-despesasMatriculas());
 }
 function bibCalc(){
   const pct=(db.settings.pctBib||0)/100;
@@ -1089,8 +1091,9 @@ function renderAll(){
 document.getElementById('fUtente').oninput=renderUtentes;
 renderAll();
 /* ==== VERSÃO DA APP (rodapé) ==== */
-const APP_VERSION='2.3 — 20/11/2026';
+const APP_VERSION='2.12 — 30/11/2026';
 const APP_CHANGES=[
+ 'v2.12 (30/11/2026): comissões da Biblioteca calculadas sobre o valor recebido (despesas da categoria "Matrículas" são deduzidas da base)',
  'v2.3 (20/11/2026): sem lançamentos automáticos na conta da Biblioteca; depósitos apenas manuais',
  'v2.2 (20/11/2026): excesso entregado à Biblioteca passou a ser informado no Painel e Contabilidade',
  'v2.1 (20/11/2026): comissão da Biblioteca calculada com 25% de sessões + formações pagas; "pago" = saldo da conta corrente da Biblioteca',
