@@ -242,7 +242,7 @@ tr:hover td{background:#faf6ec}
       <h2>Backup</h2>
       <p class="note">Os dados ficam guardados neste navegador (localStorage) <strong>e sincronizados com o servidor do site</strong>.</p>
       <p class="note" id="sync-gestao">Sincronização: a verificar…</p>
-      <p class="note">Gestão ĀTMĀYÂ v2.10 — com cópia de segurança automática no servidor.</p>
+      <p class="note">Gestão ĀTMĀYÂ v2.11 — movimentos separados por conta.</p>
       <button class="primary" onclick="exportJSON()">⇩ Exportar backup (JSON)</button>
       <div style="height:10px"></div>
       <label>Restaurar backup</label>
@@ -851,22 +851,26 @@ function renderContas(){
    db.contas.map(c=>`<tr><td><b>${esc(c.nome)}</b></td>
    <td>${{banco_cursos:'Bancária (cursos)',corrente_bib:'Corrente Biblioteca',corrente_atmaya:'Corrente ÃTMÁYÂ',banco:'Bancária'}[c.tipo]||c.tipo}</td>
    <td class="${saldoConta(c.id)>=0?'pos':'neg'}"><b>${eur(saldoConta(c.id))}</b></td>
-   <td><button class="small" onclick="movConta('${c.id}')">Movimentos</button>
-   <button class="small" onclick="editMovimento(null,'${c.id}')">+ Mov.</button>
+   <td><button class="small" onclick="editMovimento(null,'${c.id}')">+ Mov.</button>
    <button class="small" onclick="editConta('${c.id}')">✎</button>
    <button class="small danger" onclick="delConta('${c.id}')">✕</button></td></tr>`).join('');
   renderMov();
 }
-function movConta(cid){renderMov(cid);}
-function renderMov(cid){
-  let list=db.movimentos.slice().sort((a,b)=>(b.data||'').localeCompare(a.data||''));
-  if(cid)list=list.filter(v=>v.contaId===cid);
-  document.getElementById('tblMov').innerHTML=(cid?'<p class="note">Filtrado: '+esc(find(db.contas,cid).nome)+
-   ' <button class="small" onclick="renderMov()">ver todos</button></p>':'')+
-   table2(['Data','Conta','Tipo','Descrição','Valor'],list.map(v=>[fmtDate(v.data),esc(find(db.contas,v.contaId)?.nome||'—'),esc(v.tipo||''),
-   esc(v.descricao||''),`<b class="${v.valor>=0?'pos':'neg'}">${v.valor>=0?'+':''}${eur(v.valor)}</b>
-   <button class="small" onclick="editMovimento('${v.id}')">✎</button>
-   <button class="small danger" onclick="delRec('movimentos','${v.id}');renderContas()">✕</button>`]));
+/* ===== TRES TABELAS SEPARADAS: uma por conta, cada uma com o seu resumo ===== */
+function renderMov(){
+  document.getElementById('tblMov').innerHTML=db.contas.map(c=>{
+    const movs=db.movimentos.filter(v=>v.contaId===c.id).slice().sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+    const total=movs.reduce((a,v)=>a+ +v.valor,0);
+    const saldo=(+c.saldoInicial||0)+total;
+    return `<h4 style="margin:1.4rem 0 .2rem">${esc(c.nome)}</h4>`+
+      `<p class="note">Saldo inicial ${eur(c.saldoInicial)} &nbsp;+&nbsp; movimentos ${total>=0?'+':''}${eur(total)} &nbsp;=&nbsp; <b class="${saldo>=0?'pos':'neg'}" style="font-size:1.05rem">${eur(saldo)}</b></p>`+
+      table2(['Data','Tipo','Descrição','Valor'],movs.map(v=>[fmtDate(v.data),esc(v.tipo||''),
+       esc(v.descricao||''),
+       `<b class="${v.valor>=0?'pos':'neg'}">${v.valor>=0?'+':''}${eur(v.valor)}</b>
+       <button class="small" onclick="editMovimento('${v.id}')">✎</button>
+       <button class="small danger" onclick="delRec('movimentos','${v.id}');renderContas()">✕</button>`]))+
+      `<button class="small" onclick="editMovimento(null,'${c.id}')">+ Movimento</button>`;
+  }).join('');
 }
 function editConta(id){
   const c=id?find(db.contas,id):{};
