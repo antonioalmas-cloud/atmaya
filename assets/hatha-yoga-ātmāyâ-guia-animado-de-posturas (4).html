@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hatha Yoga ĀTMĀYÂ — Guia Animado de Posturas</title>
+<style>
+  :root{
+    --ouro:#B8860B; --ouro-claro:#D4A937; --ouro-esc:#8F6A08;
+    --preto:#1A1A1A; --cinza:#555; --cinza-cl:#F5F5F5; --cinza-borda:#E0E0E0; --branco:#FFFFFF;
+    --fonte-titulo:'Georgia','Times New Roman',serif; --fonte-corpo:system-ui,-apple-system,'Segoe UI',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--fonte-corpo);background:var(--branco);color:var(--preto);line-height:1.6}
+  header{background:linear-gradient(135deg,#111 0%,#000 100%);color:#fff;padding:48px 24px 40px;text-align:center;position:relative;overflow:hidden;border-bottom:3px solid var(--ouro)}
+  header::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 15%, rgba(184,134,11,.25), transparent 55%);pointer-events:none}
+  header h1{font-family:var(--fonte-titulo);font-size:clamp(1.7rem,4vw,2.6rem);letter-spacing:.5px;color:#fff}
+  header .marca{font-size:.85rem;letter-spacing:.35em;text-transform:uppercase;color:var(--ouro-claro);margin-bottom:10px}
+  header p{max-width:640px;margin:14px auto 0;color:#ddd;font-size:1rem}
+  .loto{width:44px;height:44px;margin:0 auto 14px;display:block;opacity:.9}
+  .filtros{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:16px;background:var(--cinza-cl);border-bottom:1px solid var(--cinza-borda);position:sticky;top:0;z-index:5}
+  .filtros button{border:1px solid var(--cinza-borda);background:var(--branco);color:var(--preto);padding:7px 16px;border-radius:999px;font-size:.85rem;cursor:pointer;transition:.2s;font-family:var(--fonte-corpo)}
+  .filtros button:hover{border-color:var(--ouro)}
+  .filtros button.ativo{background:var(--ouro);color:#fff;border-color:var(--ouro)}
+  main{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+  .grelha{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+  .cartao{background:var(--branco);border:1px solid var(--cinza-borda);border-radius:14px;padding:18px;cursor:pointer;transition:.22s;position:relative;display:flex;flex-direction:column;gap:6px}
+  .cartao:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.12);border-color:var(--ouro)}
+  .cartao .num{font-family:var(--fonte-titulo);font-size:1.9rem;color:var(--cinza-borda);position:absolute;top:8px;right:14px;line-height:1}
+  .cartao h3{font-family:var(--fonte-titulo);color:var(--preto);font-size:1.08rem;padding-right:40px}
+  .cartao .sans{font-style:italic;color:var(--ouro-esc);font-size:.9rem}
+  .cartao .cat{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:#999;margin-top:auto}
+  .cartao .nivel{font-size:.78rem;color:var(--ouro)}
+  /* painel de detalhe */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 12px}
+  .modal.aberto{display:flex}
+  .painel{background:var(--branco);border-top:4px solid var(--ouro);border-radius:0 0 18px 18px;max-width:900px;width:100%;padding:28px;position:relative;animation:sobe .3s ease}
+  @keyframes sobe{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  .fechar{position:absolute;top:14px;right:16px;background:none;border:none;font-size:1.6rem;color:var(--preto);cursor:pointer;line-height:1}
+  .painel h2{font-family:var(--fonte-titulo);color:var(--preto);font-size:1.7rem}
+  .painel .sans-tit{font-style:italic;color:var(--ouro-esc);font-size:1.05rem;margin-bottom:4px}
+  .painel .meta{font-size:.82rem;color:#888;margin-bottom:16px}
+  .detalhe-corpo{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:26px}
+  @media(max-width:720px){.detalhe-corpo{grid-template-columns:1fr}}
+  .palco{background:linear-gradient(180deg,#fff, var(--cinza-cl));border:1px solid var(--cinza-borda);border-radius:14px;padding:10px;position:sticky;top:12px}
+  @media(max-width:720px){.palco{position:static}}
+  .palco svg{width:100%;height:auto;display:block}
+  .passo-atual{font-family:var(--fonte-titulo);text-align:center;color:var(--preto);min-height:52px;padding:6px 8px;font-size:1rem}
+  .passo-atual .n{color:var(--ouro);font-size:.75rem;letter-spacing:.2em;display:block}
+  .controles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .tabs .tab{background:#fff;border:1px solid var(--cinza-borda);color:var(--preto);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.85rem;font-family:var(--fonte-corpo);transition:.2s}
+  .tabs .tab:hover{border-color:var(--ouro)}
+  .tabs .tab.ativo{background:var(--ouro);color:#fff;border-color:var(--ouro)}
+  .controles button{background:var(--preto);color:#fff;border:none;border-radius:999px;padding:8px 16px;cursor:pointer;font-size:.9rem;font-family:var(--fonte-corpo)}
+  .controles button:hover{background:var(--ouro)}
+  .vel{display:flex;gap:6px;align-items:center;margin-top:10px;justify-content:center;font-size:.8rem;color:var(--preto)}
+  .vel button{background:var(--branco);border:1px solid var(--cinza-borda);color:var(--preto);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:.78rem}
+  .vel button.ativo{background:var(--ouro);color:#fff;border-color:var(--ouro)}
+  .passos-lista{list-style:none;margin:14px 0 18px;border-left:3px solid var(--cinza-borda)}
+  .passos-lista li{padding:7px 12px;font-size:.92rem;color:#333;border-left:3px solid transparent;margin-left:-3px;transition:.25s}
+  .passos-lista li.ativo{border-left-color:var(--ouro);background:var(--cinza-cl);color:var(--preto);font-weight:600}
+  .bloco{background:var(--cinza-cl);border:1px solid var(--cinza-borda);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+  .bloco h4{font-family:var(--fonte-titulo);color:var(--ouro-esc);margin-bottom:8px;font-size:1.02rem}
+  .bloco ul{padding-left:18px;font-size:.92rem}
+  .bloco li{margin-bottom:5px}
+  footer{background:#111;color:#ccc;text-align:center;padding:24px;font-size:.85rem;border-top:3px solid var(--ouro)}
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="loto" viewBox="0 0 64 64" fill="none">
+    <path d="M32 6c4 7 4 14 0 20-4-6-4-13 0-20zM14 16c7 3 11 8 12 15-7-1-12-6-12-15zM50 16c-7 3-11 8-12 15 7-1 12-6 12-15zM8 36c7-4 14-4 20 0-6 4-14 4-20 0zM56 36c-7-4-14-4-20 0 6 4 14 4 20 0z" stroke="#D4A937" stroke-width="2" fill="#B8860B"/>
+    <circle cx="32" cy="32" r="4" fill="#D4A937"/>
+  </svg>
+  <div class="marca">ĀTMĀYÂ · Yoga &amp; Therapy Studio</div>
+  <h1>Hatha Yoga — Guia Animado de Posturas</h1>
+  <p>Estuda cada āsana com uma animação passo-a-passo, o nome em sânscrito e em português, e os preceitos de alinhamento a respeitar na execução. Respire com calma e pratique com atenção.</p>
+</header>
+
+<nav class="filtros" id="filtros">
+  <button class="ativo" data-cat="todas">Todas</button>
+  <button data-cat="em-pe">Em pé</button>
+  <button data-cat="equilibrio">Equilíbrio</button>
+  <button data-cat="sentado">Sentado</button>
+  <button data-cat="no-chao">No chão</button>
+  <button data-cat="torcoes">Torções</button>
+</nav>
+
+<main>
+  <div class="grelha" id="grelha"></div>
+</main>
+
+<footer>ĀTMĀYÂ — Yoga &amp; Therapy Studio · Consulta sempre um professor antes de iniciar a prática, especialmente em caso de lesões ou condições de saúde.</footer>
+
+<!-- painel de detalhe -->
+<div class="modal" id="modal">
+  <div class="painel" id="painel">
+    <button class="fechar" onclick="fecharPainel()" aria-label="Fechar">×</button>
+    <div class="sans-tit" id="d-sans"></div>
+    <h2 id="d-nome"></h2>
+    <div class="meta" id="d-meta"></div>
+    <div class="detalhe-corpo">
+      <div>
+        <div class="palco">
+          <div class="tabs" style="display:flex;gap:6px;margin-bottom:10px">
+            <button class="tab ativo" id="tab-anim" onclick="mostrarVista('anim')">🧍 Animação</button>
+            <button class="tab" id="tab-vid" onclick="mostrarVista('vid')">🎬 Vídeo</button>
+          </div>
+          <div id="vista-anim">
+          <svg viewBox="0 0 100 100" id="svg-figura" aria-label="Animação da postura">
+            <defs>
+              <linearGradient id="g-chao" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#eeeeee"/><stop offset="1" stop-color="#d8d8d8"/>
+              </linearGradient>
+              <linearGradient id="g-corpo" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#1a1a1a"/>
+              </linearGradient>
+              <linearGradient id="g-corpoB" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#9a9a9a"/><stop offset="1" stop-color="#777"/>
+              </linearGradient>
+              <radialGradient id="g-cabeca" cx=".35" cy=".3" r=".9">
+                <stop offset="0" stop-color="#4a4a4a"/><stop offset="1" stop-color="#111"/>
+              </radialGradient>
+            </defs>
+            <rect x="0" y="89" width="100" height="11" fill="url(#g-chao)"/>
+            <line x1="0" y1="89" x2="100" y2="89" stroke="#999" stroke-width=".5"/>
+            <ellipse id="f-sombra" cx="50" cy="91" rx="16" ry="2.2" fill="#000" opacity=".14"/>
+            <!-- membros de trás -->
+            <polyline id="f-pernaB" stroke="url(#g-corpoB)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <polyline id="f-bracoB" stroke="url(#g-corpoB)" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <!-- tronco com forma: ombros, tronco, ancas -->
+            <path id="f-tronco" fill="url(#g-corpo)" stroke="none"/>
+            <path id="f-tronco-detalhe" fill="none" stroke="#B8860B" stroke-width=".8" opacity=".9"/>
+            <!-- membros da frente -->
+            <polyline id="f-pernaF" stroke="url(#g-corpo)" stroke-width="4.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <polyline id="f-bracoF" stroke="url(#g-corpo)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <circle id="f-pescoco" r="2" fill="#1a1a1a"/>
+            <circle id="f-cabeca" r="5.4" fill="url(#g-cabeca)" stroke="#B8860B" stroke-width=".7"/>
+          </svg>
+          </div>
+          <div id="vista-vid" style="display:none"></div>
+          <div class="passo-atual" id="d-passo-tit"></div>
+          <div class="controles">
+            <button onclick="passoAnterior()">◂ Passo</button>
+            <button id="btn-play" onclick="alternarPlay()">❚❚ Pausa</button>
+            <button onclick="passoSeguinte()">Passo ▸</button>
+          </div>
+          <div class="vel">Velocidade:
+            <button data-v="0.6">Lenta</button>
+            <button data-v="1" class="ativo">Normal</button>
+            <button data-v="1.5">Rápida</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <ul class="passos-lista" id="d-passos"></ul>
+        <div class="bloco"><h4>🧘 Preceitos de execução</h4><ul id="d-preceitos"></ul></div>
+        <div class="bloco"><h4>🌬️ Respiração</h4><p id="d-resp" style="font-size:.92rem"></p></div>
+        <div class="bloco"><h4>✨ Benefícios</h4><ul id="d-benef"></ul></div>
+        <div class="bloco"><h4>⚠️ Cautelas</h4><p id="d-caut" style="font-size:.92rem"></p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- esqueleto: h=cabeça n=pescoço p=pélvis a=braços [cotoL,mãoL,cotoR,mãoR] l=pernas [joelhoL,péL,joelhoR,péR] ---------- */
+function F(h,n,p,a,l){return{h,n,p,a,l}}
+const par=(x,y)=>[x,y];
+const CHAO=88;
+
+/* posturas em pé — base de pé */
+function pe(bracos){const b=bracos||[par(43,41),par(41,52),par(57,41),par(59,52)];
+  return F(par(50,22),par(50,32),par(50,54),b,[par(47,71),par(46,CHAO),par(53,71),par(54,CHAO)]);}
+const BR_ACIMA=[par(45,20),par(47,8),par(55,20),par(53,8)];
+
+/* ---------- dados das posturas ---------- */
+const POSTURAS=[
+{id:1,vid:"zVPEclLvKg0",nome:"Postura da Montanha",sans:"Tada-āsana",cat:"em-pe",nivel:"Iniciante",respirar:"Respiração completa e tranquila, pelo nariz",
+ passos:[
+  {tit:"Estabelecer a base",f:pe(),txt:"Pés paralelos à largura das ancas; peso distribuído na planta completa."},
+  {tit:"Crescer pela coroa",f:pe(BR_ACIMA),txt:"Alonga a coluna; braços sobem ao inspirar, palmas frente a frente."}],
+ preceitos:["Pés bem apoiados; dedos ativos, mas relaxados","Rótulas levemente ativas; coxas a recuar","Ombros afastados das orelhas; queixo paralelo ao chão","Cauda do sacro a descer; abdómen suave"],
+ benef:["Melhora a postura e o alinhamento global","Acorda a consciência corporal","Fortalece tornozelos e pernas"],
+ caut:"Segura e acessível a todos. Evita travar os joelhos."},
+
+{id:2,vid:"qwvlNaAhh4A",nome:"Postura da Cadeira",sans:"Utkatāsana",cat:"em-pe",nivel:"Intermédio",respirar:"Inspira ao subir, expira ao descer",
+ passos:[
+  {tit:"De pé, pés juntos",f:pe([par(44,41),par(44,52),par(56,41),par(56,52)]),txt:"Big toes juntos; calcanhares ligeiramente afastados."},
+  {tit:"Flexionar e sentar para trás",f:F(par(52,26),par(52,36),par(50,62),BR_ACIMA,[par(42,74),par(44,CHAO),par(58,74),par(56,CHAO)]),txt:"Dobra os joelhos como se sentasses numa cadeira imaginária; braços sobem."}],
+ preceitos:["Joelhos não ultrapassam a ponta dos pés","Peso nos calcanhares; cóccix a descer","Coluna longa; peito aberto","Coxas a rodar ligeiramente para dentro"],
+ benef:["Fortalece coxas, glúteos e core","Estabiliza tornozelos","Estimula a circulação nas pernas"],
+ caut:"Evita em caso de lesão nos joelhos ou lombalgia aguda. Mantém 3-5 respirações."},
+
+{id:3,vid:"ctk5-eLoqHg",nome:"Pinça em Pé",sans:"Uttanāsana",cat:"em-pe",nivel:"Iniciante",respirar:"Expira a descer; respira no alongamento",
+ passos:[
+  {tit:"De pé, mãos nas ancas",f:pe([par(43,40),par(45,50),par(57,40),par(55,50)]),txt:"Inspira e alonga a coluna para cima."},
+  {tit:"Meia pinça",f:F(par(72,48),par(66,46),par(50,56),[par(64,56),par(68,66),par(60,56),par(62,66)],[par(48,72),par(47,CHAO),par(52,72),par(53,CHAO)]),txt:"Expira e desce o tronco a meio, coluna longa; mãos para o chão."},
+  {tit:"Pinça completa",f:F(par(74,56),par(68,54),par(50,56),[par(66,66),par(66,78),par(62,66),par(62,78)],[par(49,72),par(48,CHAO),par(51,72),par(52,CHAO)]),txt:"Deixa a cabeça pender; joelhos podem estar suaves."}],
+ preceitos:["Dobra a partir das ancas, não da cintura","Joelhos podem estar levemente flexionados","Pescoço solto; ombros longe das orelhas","Peso equilibrado entre os dois pés"],
+ benef:["Alonga a cadeia posterior do corpo","Acalma o sistema nervoso","Massaja os órgãos abdominais"],
+ caut:"Sobe lentamente para evitar tonturas. Cautela com hérnias e hipertensão."},
+
+{id:4,vid:"W3-6AI2oGlk",nome:"Cão Virado para Baixo",sans:"Adho Mukha Śvānāsana",cat:"no-chao",nivel:"Iniciante",respirar:"5-10 respirações profundas na postura",
+ passos:[
+  {tit:"Quatro apoios",f:F(par(76,58),par(70,62),par(36,66),[par(70,76),par(72,CHAO),par(70,76),par(72,CHAO)],[par(34,80),par(24,CHAO),par(34,80),par(24,CHAO)]),txt:"Mãos sob os ombros, joelhos sob as ancas."},
+  {tit:"Elevar as ancas",f:F(par(60,58),par(56,50),par(36,46),[par(72,68),par(84,CHAO),par(72,68),par(84,CHAO)],[par(30,64),par(22,CHAO),par(30,64),par(22,CHAO)]),txt:"Expira e levanta as ancas alto; corpo em V invertido."}],
+ preceitos:["Mãos bem abertas; dedos indicadores para a frente","Anca é o ponto mais alto; empurra o chão com as mãos","Coluna longa; joelhos podem estar flexionados","Calcanhares a descer em direção ao chão, sem forçar"],
+ benef:["Alonga coluna, isquios e gémeos","Fortalece braços e ombros","Revitaliza e acalma a mente"],
+ caut:"Evita com síndrome do túnel cárpico, lesões nos pulsos ou ombros, hipertensão não controlada."},
+
+{id:5,vid:"FQ11iF9I9K8",nome:"Guerreiro I",sans:"Vīrabhadrāsana I",cat:"em-pe",nivel:"Intermédio",respirar:"Inspira ao entrar; 3-5 respirações na postura",
+ passos:[
+  {tit:"Posição de lungada",f:pe(BR_ACIMA),txt:"Passo largo; pé da frente apontado para a frente, pé de trás a 45°."},
+  {tit:"Flexionar e elevar a vista",f:F(par(52,24),par(52,34),par(48,58),BR_ACIMA,[par(38,68),par(22,CHAO),par(58,70),par(66,CHAO)]),txt:"Dobra o joelho da frente sobre o tornozelo; braços acima da cabeça, olhar em frente."}],
+ preceitos:["Joelho da frente alinhado com o 2.º/3.º dedo e sobre o tornozelo","Ancas a virar para a frente (quadrado)","Pé de trás bem apoiado no chão","Costelas para dentro; não arquear as costas"],
+ benef:["Fortalece pernas, glúteos e core","Abre ancas e peito","Desenvolve foco e determinação"],
+ caut:"Cautela com lesões no joelho ou lombalgia. Reduz o ângulo da lungada se necessário."},
+
+{id:6,vid:"4Ejz7IgODlU",nome:"Guerreiro II",sans:"Vīrabhadrāsana II",cat:"em-pe",nivel:"Iniciante",respirar:"3-5 respirações calmamente",
+ passos:[
+  {tit:"Pés afastados, braços em T",f:pe([par(34,38),par(22,36),par(66,38),par(78,36)]),txt:"Base larga; braços paralelos ao chão, palmas para baixo."},
+  {tit:"Lungada e olhar para a frente",f:F(par(56,26),par(52,34),par(48,58),[par(34,38),par(22,36),par(66,38),par(78,36)],[par(38,68),par(22,CHAO),par(58,70),par(66,CHAO)]),txt:"Dobra o joelho da frente; olha por sobre a mão da frente."}],
+ preceitos:["Ancas abertas de lado, não para a frente","Ombros sobre as ancas; braços firmes e ativos","Joelho da frente não passa do tornozelo","Tronco vertical; não inclinar para a frente"],
+ benef:["Fortalece pernas e abre ancas","Aumenta resistência física e mental","Melhora a circulação"],
+ caut:"Evita com lesões recentes nos joelhos. Quem tem hipertensão mantém menos tempo."},
+
+{id:7,vid:"upFYlxZHif0",nome:"Triângulo",sans:"Trikonāsana",cat:"em-pe",nivel:"Intermédio",respirar:"Expira a inclinar; 3-5 respirações",
+ passos:[
+  {tit:"Base larga, braços em T",f:pe([par(34,38),par(22,36),par(66,38),par(78,36)]),txt:"Passo largo entre os pés; braços estendidos."},
+  {tit:"Inclinar sobre a perna da frente",f:F(par(72,38),par(66,42),par(48,58),[par(66,58),par(66,78),par(68,32),par(76,18)],[par(36,70),par(26,CHAO),par(62,72),par(70,CHAO)]),txt:"Tronco inclina lateralmente; mão de baixo na canela, braço oposto para o céu."}],
+ preceitos:["Dobra a partir da anca; coluna longa dos dois lados","Não colapses no ombro de baixo","Pés firmes; coxa de trás ativa","Cabeça neutra ou olhar para a mão de cima, sem forçar o pescoço"],
+ benef:["Alonga e fortalece laterais do corpo","Abre ancas e ombros","Estimula digestão"],
+ caut:"Evita com hérnias cervicais/lombares. Mão pode ficar num bloco em vez do chão."},
+
+{id:8,vid:"uELr6MPi7pI",nome:"Árvore",sans:"Vrksāsana",cat:"equilibrio",nivel:"Intermédio",respirar:"Respiração calma e constante",
+ passos:[
+  {tit:"Peso num pé",f:pe([par(43,41),par(41,52),par(57,41),par(59,52)]),txt:"Equilibra o peso no pé de apoio; olhar fixo num ponto."},
+  {tit:"Colocar o pé na coxa",f:F(par(50,22),par(50,32),par(50,54),[par(43,41),par(41,52),par(57,41),par(59,52)],[par(47,71),par(46,CHAO),par(57,68),par(48,62)]),txt:"Sole do pé direito na face interna da coxa esquerda; joelho aberto para o lado."},
+  {tit:"Braços acima da cabeça",f:F(par(50,22),par(50,32),par(50,54),BR_ACIMA,[par(47,71),par(46,CHAO),par(57,68),par(48,62)]),txt:"Palmas unidas acima da cabeça ou ao nível do peito."}],
+ preceitos:["Nunca apoiar o pé contra o joelho","Pé de apoio com dedos ativos","Ancas de frente; não abrir o tronco","Olhar fixo (drishti) num ponto imóvel"],
+ benef:["Melhora equilíbrio e concentração","Fortalece tornozelos e gémeos","Abre ancas"],
+ caut:"Pratica junto a uma parede se tiver problemas de equilíbrio."},
+
+{id:9,vid:"g9zt9Vx6WBo",nome:"Bastão",sans:"Dandāsana",cat:"sentado",nivel:"Iniciante",respirar:"Respiração natural pelo nariz",
+ passos:[
+  {tit:"Sentado com pernas estendidas",f:F(par(38,42),par(40,52),par(42,74),[par(44,76),par(46,86),par(46,76),par(50,86)],[par(60,84),par(84,84),par(60,84),par(84,84)]),txt:"Sente-te nos ísquios; pernas juntas e estendidas à frente; mãos ao lado das ancas."}],
+ preceitos:["Coluna vertical; esterno a subir","Ombros atrás e para baixo; peito aberto","Pés flexos; dedos virados para cima","Se as costas arredondam, senta-te numa manta dobrada"],
+ benef:["Ensina o alinhamento sentado","Fortalece músculos posturais","Prepara posturas sentadas"],
+ caut:"Cautela com ciática aguda: usa apoio sob as ancas."},
+
+{id:10,vid:"PubKF1ytBt0",nome:"Pinça Sentada",sans:"Paścimottanāsana",cat:"sentado",nivel:"Intermédio",respirar:"Inspira a alongar; expira a avançar",
+ passos:[
+  {tit:"Sentado, coluna longa",f:F(par(38,42),par(40,52),par(42,74),[par(44,76),par(46,86),par(46,76),par(50,86)],[par(60,84),par(84,84),par(60,84),par(84,84)]),txt:"Inspira e alonga a coluna; braços sobem."},
+  {tit:"Dobrar a partir das ancas",f:F(par(46,56),par(48,64),par(44,76),[par(52,72),par(62,80),par(50,72),par(60,80)],[par(60,84),par(84,84),par(60,84),par(84,84)]),txt:"Expira e inclina o tronco à frente com coluna longa."},
+  {tit:"Pinça completa",f:F(par(62,58),par(56,64),par(44,76),[par(58,70),par(80,82),par(54,70),par(76,82)],[par(60,84),par(84,84),par(60,84),par(84,84)]),txt:"Mãos aos pés ou canelas; deixa a cabeça pender."}],
+ preceitos:["Dobra a partir das ancas, não da cintura","Joelhos podem estar suaves","Pés relaxados; não encolher os dedos","Ombros afastados das orelhas"],
+ benef:["Alonga toda a cadeia posterior","Acalma a mente; prepara para pranayama","Estimula os órgãos abdominais"],
+ caut:"Evita com lombalgia aguda ou hérnia. Nunca força com rebentos."},
+
+{id:11,vid:"d5yv9lx-Ucg",nome:"Borboleta",sans:"Baddha Konāsana",cat:"sentado",nivel:"Iniciante",respirar:"Respiração lenta; 1-2 min na postura",
+ passos:[
+  {tit:"Juntar as soleiras dos pés",f:F(par(50,44),par(50,54),par(50,76),[par(38,72),par(42,84),par(62,72),par(58,84)],[par(34,72),par(42,84),par(66,72),par(58,84)]),txt:"Pés à frente da pélvis; joelhos abertos para o lado; segura os pés com as mãos."},
+  {tit:"Coluna longa ao frente",f:F(par(54,52),par(54,60),par(50,76),[par(38,74),par(42,84),par(64,72),par(58,84)],[par(34,72),par(42,84),par(66,72),par(58,84)]),txt:"Empurra levemente os joelhos para baixo com as coxas; mantém o peito aberto."}],
+ preceitos:["Senta-te nos ísquios, não na cauda","Não empurres os joelhos com força","Pés como um livro aberto; solezas unidas","Coluna longa antes de inclinar"],
+ benef:["Abre ancas e virilhas","Melhora a flexibilidade dos joelhos suavemente","Alivia o cansaço das pernas"],
+ caut:"Cautela com lesões nos joelhos ou virilhas: coloca almofadas sob os joelhos."},
+
+{id:12,vid:"88sbQj_JqVw",nome:"Cabeça ao Joelho",sans:"Jānu Śīrsāsana",cat:"sentado",nivel:"Intermédio",respirar:"Inspira a alongar; expira a avançar",
+ passos:[
+  {tit:"Uma perna dobrada",f:F(par(38,44),par(40,54),par(42,74),[par(44,76),par(46,86),par(46,76),par(50,86)],[par(34,80),par(44,70),par(62,84),par(86,84)]),txt:"Sole do pé esquerdo contra a coxa direita; perna direita estendida."},
+  {tit:"Dobrar sobre a perna estendida",f:F(par(62,58),par(56,62),par(44,76),[par(56,68),par(82,82),par(52,68),par(78,82)],[par(34,80),par(44,70),par(62,84),par(86,84)]),txt:"Roda o tronco para a perna direita e inclina com coluna longa; mãos ao pé."}],
+ preceitos:["Dobra a partir da anca; peito para o pé","Joelho da perna dobrada a descer suavemente","Não torces a coluna; ombros nível","Respira no alongamento sem forçar"],
+ benef:["Alonga isquios e cadeia posterior","Torção suave da coluna","Acalma e equilibra as emoções"],
+ caut:"Evita com lesões lombares agudas ou hérnias."},
+
+{id:13,vid:"lCrVGXareqY",nome:"Cobra",sans:"Bhujangāsana",cat:"no-chao",nivel:"Iniciante",respirar:"Inspira a subir; expira a descer",
+ passos:[
+  {tit:"Deitado de barriga, mãos sob os ombros",f:F(par(56,78),par(50,80),par(50,86),[par(52,78),par(54,CHAO),par(52,78),par(54,CHAO)],[par(62,CHAO),par(80,CHAO),par(62,CHAO),par(80,CHAO)]),txt:"Testa no chão; pés com a planta para cima."},
+  {tit:"Elevar o peito",f:F(par(44,52),par(46,62),par(50,86),[par(52,76),par(54,CHAO),par(52,76),par(54,CHAO)],[par(62,CHAO),par(80,CHAO),par(62,CHAO),par(80,CHAO)]),txt:"Inspira e empurra o chão; peito à frente e para cima; cotovelos junto ao tronco."}],
+ preceitos:["Força vem das costas, não só dos braços","Cotovelos dobrados e junto às costelas","Pubis no chão; glúteos ativos mas não rígidos","Ombros afastados das orelhas; pescoço longo"],
+ benef:["Fortalece a coluna e abre o peito","Melhora a postura; contraria o arredondamento","Estimula os órgãos abdominais"],
+ caut:"Evita com síndrome do túnel cárpico, hérnias ou gravidez. Mantém as costas longas, não comprime as lombares."},
+
+{id:14,vid:"v-h-nVkxJBY",nome:"Gafanhoto",sans:"Śalabhāsana",cat:"no-chao",nivel:"Intermédio",respirar:"Sobe ao inspirar; 2-3 respirações no ar",
+ passos:[
+  {tit:"De barriga, braços ao lado",f:F(par(56,78),par(50,80),par(50,86),[par(52,78),par(62,84),par(52,78),par(62,84)],[par(62,CHAO),par(80,CHAO),par(62,CHAO),par(80,CHAO)]),txt:"Braços ao lado do tronco, palmas para cima."},
+  {tit:"Elevar peito, braços e pernas",f:F(par(42,56),par(46,64),par(50,80),[par(54,72),par(60,78),par(54,72),par(60,78)],[par(64,74),par(80,64),par(64,74),par(80,64)]),txt:"Ao inspirar, levanta peito, braços e pernas do chão."}],
+ preceitos:["Peso no corpo baixo; não nas mãos","Pernas estendidas; une as pontas dos pés","Pescoço neutro; olhar para o chão à frente","Sobe apenas até onde consegues respirar"],
+ benef:["Fortalece todo o dorso e glúteos","Melhora a postura","Estimula digestão e circulação"],
+ caut:"Evita com lombalgia aguda, hérnias, hipertensão ou dor cervical. Sobe pouco ao início."},
+
+{id:15,vid:"XMHf6FUGSmk",nome:"Ponte",sans:"Setu Bandhāsana",cat:"no-chao",nivel:"Iniciante",respirar:"Inspira ao subir; expira a descer",
+ passos:[
+  {tit:"De costas, pés junto às ancas",f:F(par(34,84),par(42,86),par(48,86),[par(46,86),par(58,88),par(46,86),par(58,88)],[par(66,74),par(72,CHAO),par(66,74),par(72,CHAO)]),txt:"Deitado, joelhos dobrados, plantas no chão junto às ancas; braços ao lado."},
+  {tit:"Elevar as ancas",f:F(par(34,86),par(42,88),par(52,66),[par(54,82),par(58,CHAO),par(54,82),par(58,CHAO)],[par(68,72),par(72,CHAO),par(68,72),par(72,CHAO)]),txt:"Empurra os pés e eleva as ancas; peito em direção ao queixo."}],
+ preceitos:["Pés paralelos, à largura das ancas","Empurra com as coxas, não com os lombares","Glúteos ativos; joelhos afastam-se para as ancas","Pescoço confortável; não virar a cabeça"],
+ benef:["Fortalece glúteos e parte de trás das pernas","Abre o peito e alonga a frente da coluna","Acalma; reduz ansiedade"],
+ caut:"Evita com lesões cervicais, gravidez avançada ou hérnias. Sobe devagar."},
+
+{id:16,vid:"2MJGg-dUKh0",nome:"Criança",sans:"Bālāsana",cat:"no-chao",nivel:"Iniciante",respirar:"Respiração abdominal lenta; 1-3 min",
+ passos:[
+  {tit:"Sentado nos calcanhares",f:F(par(54,38),par(54,48),par(54,68),[par(46,58),par(44,70),par(62,58),par(64,70)],[par(56,80),par(66,CHAO),par(56,80),par(66,CHAO)]),txt:"Joelhos no chão, senta os glúteos nos calcanhares; coluna longa."},
+  {tit:"Dobrar à frente",f:F(par(80,72),par(72,74),par(54,74),[par(66,74),par(84,84),par(66,74),par(84,84)],[par(56,80),par(66,CHAO),par(56,80),par(66,CHAO)]),txt:"Expira e desce o tronco sobre as coxas; testa no chão; braços estendidos à frente."}],
+ preceitos:["Ancas a recuar em direção aos calcanhares","Ombros soltos; não tensões o pescoço","Braços à frente ou ao lado do corpo","Respira para as costas; deixa-as alargar"],
+ benef:["Descansa e acalma o sistema nervoso","Alonga suavemente as costas","Alivia tensão nos ombros"],
+ caut:"Difícil na gravidez ou com lesões nos joelhos: abre os joelhos e usa apoios."},
+
+{id:17,vid:"rpRnIsavO4k",nome:"Gato-Vaca",sans:"Marjaryāsana-Bitilāsana",cat:"no-chao",nivel:"Iniciante",respirar:"Vaca ao inspirar, gato ao expirar",
+ passos:[
+  {tit:"Quatro apoios",f:F(par(76,58),par(70,64),par(36,66),[par(70,76),par(72,CHAO),par(70,76),par(72,CHAO)],[par(34,80),par(24,CHAO),par(34,80),par(24,CHAO)]),txt:"Mãos sob os ombros; joelhos sob as ancas; coluna neutra."},
+  {tit:"Vaca: barriga para baixo",f:F(par(78,54),par(70,62),par(36,68),[par(70,76),par(72,CHAO),par(70,76),par(72,CHAO)],[par(34,80),par(24,CHAO),par(34,80),par(24,CHAO)]),txt:"Inspira: barriga desce, olhar para a frente e para cima, cauda do sacro sobe."},
+  {tit:"Gato: arredondar a coluna",f:F(par(66,52),par(70,58),par(36,60),[par(70,76),par(72,CHAO),par(70,76),par(72,CHAO)],[par(34,80),par(24,CHAO),par(34,80),par(24,CHAO)]),txt:"Expira: empurra o chão, arredonda a colina dorsal, queixo para o peito."}],
+ preceitos:["Movimento segue a respiração, devagar","Empurra bem as mãos; ombros sobre os pulsos","Distribui o arco por toda a coluna","Pescoço segue suavemente a coluna"],
+ benef:["Mobiliza toda a coluna","Alivia dores lombares e menstruais","Melhora a coordinação respiração-movimento"],
+ caut:"Cautela com lesões nos pulsos ou cervicais: olhar neutro se houver dor no pescoço."},
+
+{id:18,vid:"UYyzhhnb-B0",nome:"Agachamento da Guirlanda",sans:"Malāsana",cat:"sentado",nivel:"Intermédio",respirar:"5-8 respirações na postura",
+ passos:[
+  {tit:"De pé, pés afastados",f:pe([par(43,41),par(41,52),par(57,41),par(59,52)]),txt:"Pés à largura das ancas ou mais; dedos ligeiramente abertos para fora."},
+  {tit:"Agachar com calcanhares no chão",f:F(par(50,32),par(50,42),par(50,64),[par(42,50),par(48,46),par(58,50),par(52,46)],[par(38,76),par(42,CHAO),par(62,76),par(58,CHAO)]),txt:"Desce até agachamento completo; cotovelos dentro dos joelhos; palmas ao peito."}],
+ preceitos:["Calcanhares no chão; se subirem, apoia-os ou senta-te num bloco","Cotovelos a empurrar os joelhos para fora","Peito aberto; coluna longa","Pés totalmente apoiados; peso no centro"],
+ benef:["Abre ancas e virilhas","Alonga os tornozelos","Prepara o corpo para meditação sentada"],
+ caut:"Difícil com lesões nos joelhos ou tornozelos: usa um bloco ou uma manta sob as ancas."},
+
+{id:19,vid:"at_ohf5-5qU",nome:"Meia Torção Sentada",sans:"Ardha Matsyendrāsana",cat:"torcoes",nivel:"Intermédio",respirar:"Alonga ao inspirar; torce ao expirar",
+ passos:[
+  {tit:"Sentado, perna cruzada",f:F(par(50,46),par(50,56),par(50,78),[par(42,72),par(40,84),par(58,72),par(60,84)],[par(36,82),par(56,84),par(60,84),par(40,86)]),txt:"Pé direito por fora do joelho esquerdo; coluna longa."},
+  {tit:"Torcer para a direita",f:F(par(58,44),par(54,54),par(50,78),[par(60,58),par(66,68),par(44,58),par(34,64)],[par(36,82),par(56,84),par(60,84),par(40,86)]),txt:"Expira e roda o tronco; braço direito atrás, cotovelo esquerdo fora da coxa direita."}],
+ preceitos:["Torção sobe desde a base da coluna","Ombros ao mesmo nível; peito aberto","Axila e coxa em contacto firme","Alonga a cada inspiração; torção apenas ao expirar"],
+ benef:["Detoxifica: massageia os órgãos abdominais","Aumenta a mobilidade da coluna","Equilibra energia e acalma a mente"],
+ caut:"Evita com hérnias ou durante a gravidez. Torções são suaves e sem dor."},
+
+{id:20,vid:"QrNkmeoCP2s",nome:"Cadáver",sans:"Śavāsana",cat:"no-chao",nivel:"Iniciante",respirar:"Respiração natural; 5-10 min no fim da prática",
+ passos:[
+  {tit:"Deitar de costas, confortavelmente",f:F(par(16,84),par(30,85),par(48,86),[par(42,80),par(58,86),par(42,80),par(58,86)],[par(62,86),par(82,86),par(62,86),par(82,86)]),txt:"Costas no chão; pernas afastadas, pés caem para o lado; palmas para cima."},
+  {tit:"Relaxar profundamente",f:F(par(16,84),par(30,85),par(48,86),[par(42,80),par(58,86),par(42,80),par(58,86)],[par(62,86),par(82,86),par(62,86),par(82,86)]),txt:"Percorre o corpo com a atenção; solta cada parte, do pés à cabeça; respira natural."}],
+ preceitos:["Corpo simétrico e sem esforço","Manta por baixo da cabeça se o queixo subir","Ombros afastados das orelhas","Mente atenta e, ao mesmo tempo, tranquila"],
+ benef:["Integra os benefícios da prática","Acalma o sistema nervoso","Reduz stress e fadiga"],
+ caut:"Não durmas. Na gravidez, deita-te do lado esquerdo em vez de costas."}
+];
+
+/* ---------- interpolação e animação ---------- */
+const el=id=>document.getElementById(id);
+const lerp=(a,b,t)=>a+(b-a)*t;
+/* suavização suavíssima (smootherstep): arranque e travagem muito suaves */
+const ease=t=>t*t*t*(t*(t*6-15)+10);
+function mistura(f1,f2,t){
+  return{h:[lerp(f1.h[0],f2.h[0],t),lerp(f1.h[1],f2.h[1],t)],
+         n:[lerp(f1.n[0],f2.n[0],t),lerp(f1.n[1],f2.n[1],t)],
+         p:[lerp(f1.p[0],f2.p[0],t),lerp(f1.p[1],f2.p[1],t)],
+         a:f1.a.map((pt,i)=>[lerp(pt[0],f2.a[i][0],t),lerp(pt[1],f2.a[i][1],t)]),
+         l:f1.l.map((pt,i)=>[lerp(pt[0],f2.l[i][0],t),lerp(pt[1],f2.l[i][1],t)])};
+}
+/* desenha o corpo: tronco como forma com ombros e ancas, membros em cápsula */
+function desenha(f){
+  const nx=f.n[0],ny=f.n[1],px=f.p[0],py=f.p[1];
+  const dx=px-nx,dy=py-ny,len=Math.max(Math.hypot(dx,dy),.001);
+  const ux=dx/len,uy=dy/len;           /* eixo do tronco */
+  const ox=-uy,oy=ux;                   /* perpendicular ao tronco */
+  const WS=5.2, WH=4.4;                 /* meia-largura ombros / ancas */
+  const ombL=[nx+ox*WS,ny+oy*WS], ombR=[nx-ox*WS,ny-oy*WS];
+  const ancL=[px+ox*WH,py+oy*WH], ancR=[px-ox*WH,py-oy*WH];
+  /* tronco: trapézio ombro-esquerdo, ombro-direito, anca-direita, anca-esquerda */
+  el('f-tronco').setAttribute('d','M '+ombL+' L '+ombR+' L '+ancR+' L '+ancL+' Z'
+    .replace(/,/g,' '));
+  /* linha dourada da coluna (detalhe) */
+  el('f-tronco-detalhe').setAttribute('d','M '+(nx+ux*1.5)+' '+(ny+uy*1.5)+' L '+(px-ux*1.5)+' '+(py-uy*1.5));
+  const set=(id,pts)=>{el(id).setAttribute('points',pts.map(p=>p.join(',')).join(' '))};
+  /* membros partem dos ombros e ancas laterais (profundidade) */
+  set('f-pernaB',[ancR,f.l[2],f.l[3]]);
+  set('f-bracoB',[ombR,f.a[2],f.a[3]]);
+  set('f-pernaF',[ancL,f.l[0],f.l[1]]);
+  set('f-bracoF',[ombL,f.a[0],f.a[1]]);
+  /* pescoço e cabeça */
+  el('f-pescoco').setAttribute('cx',nx-ux*1);el('f-pescoco').setAttribute('cy',ny-uy*1);
+  el('f-cabeca').setAttribute('cx',f.h[0]);el('f-cabeca').setAttribute('cy',f.h[1]);
+  /* sombra no chão acompanha os pés */
+  const sombra=el('f-sombra');
+  sombra.setAttribute('cx',(f.l[1][0]+f.l[3][0])/2);
+  sombra.setAttribute('rx',Math.max(12,Math.abs(f.l[1][0]-f.l[3][0])/2+10));
+}
+
+let atual=null,rodar=true,vel=1,passoIdx=0,fase=0,t0=0;
+const PAUSA=1600,TRANS=1500;
+/* respiração subtil: o corpo expande e contrai ao longo do tronco */
+function respira(f,tempo){
+  const amp=.45*Math.sin(tempo/900);
+  const dx=f.p[0]-f.n[0],dy=f.p[1]-f.n[1],len=Math.max(Math.hypot(dx,dy),.001);
+  const ux=dx/len,uy=dy/len;
+  const g={h:[f.h[0]+ux*amp,f.h[1]+uy*amp],
+           n:[f.n[0]+ux*amp,f.n[1]+uy*amp],
+           p:[f.p[0]-ux*amp,f.p[1]-uy*amp],
+           a:f.a.map(pt=>[pt[0],pt[1]]),l:f.l.map(pt=>[pt[0],pt[1]])};
+  /* mãos e pés acompanham levemente */
+  g.a[1][0]+=ux*amp*.4;g.a[1][1]+=uy*amp*.4;g.a[3][0]+=ux*amp*.4;g.a[3][1]+=uy*amp*.4;
+  return g;
+}
+let ultFrame=null; /* última pose desenhada, para transições manuais suaves */
+/* transição manual animada de ultFrame até um passo destino */
+let manual=null;
+function desenhaIdx(){ultFrame=atual.passos[passoIdx].f;desenha(ultFrame)}
+function ciclo(ts){
+  if(!atual){requestAnimationFrame(ciclo);return}
+  if(!t0)t0=ts;
+  const tempo=(ts-t0)*vel;
+  if(manual){
+    /* anima da pose atual até o passo escolhido, sem salto seco */
+    const t=Math.min(tempo/900,1);
+    ultFrame=mistura(manual.de,atual.passos[manual.para].f,ease(t));
+    desenha(ultFrame);
+    if(t>=1){passoIdx=manual.para;manual=null;fase=0;t0=0;ultFrame=atual.passos[passoIdx].f;atualizaUIPasso();}
+    requestAnimationFrame(ciclo);return;
+  }
+  if(!rodar){requestAnimationFrame(ciclo);return}
+  if(fase===0){
+    /* pausa: mantém a pose com respiração viva */
+    desenha(respira(atual.passos[passoIdx].f,tempo));
+    if(tempo>=PAUSA){fase=1;t0=ts;}
+  } else {
+    const t=Math.min(tempo/TRANS,1);
+    ultFrame=mistura(atual.passos[passoIdx].f,atual.passos[(passoIdx+1)%atual.passos.length].f,ease(t));
+    desenha(respira(ultFrame,tempo));
+    if(t>=1){passoIdx=(passoIdx+1)%atual.passos.length;fase=0;t0=0;atualizaUIPasso();}
+  }
+  requestAnimationFrame(ciclo);
+}
+function atualizaUIPasso(){
+  const p=atual.passos[passoIdx];
+  el('d-passo-tit').innerHTML='<span class="n">PASSO '+(passoIdx+1)+' DE '+atual.passos.length+'</span>'+p.tit+' — '+p.txt;
+  document.querySelectorAll('#d-passos li').forEach((li,i)=>li.classList.toggle('ativo',i===passoIdx));
+}
+function irPasso(i){
+  const para=(i+atual.passos.length)%atual.passos.length;
+  if(para===passoIdx&&!manual)return;
+  manual={de:ultFrame||atual.passos[passoIdx].f,para};
+  t0=0;fase=0;
+  /* pré-marca o passo na lista para feedback imediato */
+  document.querySelectorAll('#d-passos li').forEach((li,x)=>li.classList.toggle('ativo',x===para));
+}
+/* alternar entre animação e vídeo */
+window.mostrarVista=v=>{
+  const anim=v==='anim';
+  el('vista-anim').style.display=anim?'block':'none';
+  el('vista-vid').style.display=anim?'none':'block';
+  el('tab-anim').classList.toggle('ativo',anim);
+  el('tab-vid').classList.toggle('ativo',!anim);
+  if(!anim&&atual){
+    el('vista-vid').innerHTML='<div style="position:relative;padding-bottom:66%;height:0;border-radius:10px;overflow:hidden;background:#111">'
+      +'<iframe src="https://www.youtube-nocookie.com/embed/'+atual.vid+'?rel=0" style="position:absolute;inset:0;width:100%;height:100%;border:0" title="Vídeo: '+atual.nome+'" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe></div>'
+      +'<p style="font-size:.78rem;color:#888;text-align:center;margin-top:6px">Vídeo executado pelo leitor oficial do YouTube (sem cookies de publicidade).</p>';
+  } else if(anim){
+    el('vista-vid').innerHTML=''; /* liberta o iframe */
+  }
+};
+window.passoAnterior=()=>irPasso(passoIdx-1);
+window.passoSeguinte=()=>irPasso(passoIdx+1);
+window.alternarPlay=()=>{rodar=!rodar;t0=0;el('btn-play').textContent=rodar?'❚❚ Pausa':'▶ Continuar';};
+
+/* ---------- UI ---------- */
+const CATS={ 'em-pe':'Em pé','equilibrio':'Equilíbrio','sentado':'Sentado','no-chao':'No chão','torcoes':'Torções' };
+let filtro='todas';
+const grelha=el('grelha');
+function renderGrelha(){
+  grelha.innerHTML='';
+  POSTURAS.filter(p=>filtro==='todas'||p.cat===filtro).forEach(p=>{
+    const c=document.createElement('div');c.className='cartao';
+    c.innerHTML='<div class="num">'+String(p.id).padStart(2,'0')+'</div><h3>'+p.nome+'</h3><div class="sans">'+p.sans+'</div><div class="nivel">Nível: '+p.nivel+'</div><div class="cat">'+CATS[p.cat]+'</div>';
+    c.onclick=()=>abrir(p);grelha.appendChild(c);
+  });
+}
+document.querySelectorAll('.filtros button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.filtros button').forEach(x=>x.classList.remove('ativo'));
+  b.classList.add('ativo');filtro=b.dataset.cat;renderGrelha();
+});
+document.querySelectorAll('.vel button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.vel button').forEach(x=>x.classList.remove('ativo'));
+  b.classList.add('ativo');vel=parseFloat(b.dataset.v);t0=0;
+});
+
+function abrir(p){
+  atual=p;passoIdx=0;fase=0;t0=0;rodar=true;manual=null;
+  mostrarVista('anim');
+  el('btn-play').textContent='❚❚ Pausa';
+  el('d-sans').textContent=p.sans;
+  el('d-nome').textContent=p.nome;
+  el('d-meta').textContent='Nível: '+p.nivel+' · Categoria: '+CATS[p.cat];
+  el('d-passos').innerHTML=p.passos.map((ps,i)=>'<li><strong>'+(i+1)+'.</strong> '+ps.tit+' — '+ps.txt+'</li>').join('');
+  el('d-preceitos').innerHTML=p.preceitos.map(x=>'<li>'+x+'</li>').join('');
+  el('d-benef').innerHTML=p.benef.map(x=>'<li>'+x+'</li>').join('');
+  el('d-resp').textContent=p.respirar;
+  el('d-caut').textContent=p.caut;
+  desenhaIdx();atualizaUIPasso();
+  el('modal').classList.add('aberto');document.body.style.overflow='hidden';
+}
+window.fecharPainel=()=>{el('modal').classList.remove('aberto');document.body.style.overflow='';atual=null;};
+el('modal').onclick=e=>{if(e.target===el('modal'))fecharPainel()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharPainel()});
+
+renderGrelha();
+requestAnimationFrame(ciclo);
+</script>
+</body>
+</html>
