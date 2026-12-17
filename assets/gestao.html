@@ -110,6 +110,7 @@ tr:hover td{background:#faf6ec}
     <a href="#formacao">✎ Formação</a>
     <a href="#contabilidade">≋ Contabilidade</a>
     <a href="#contas">⛁ Contas & Correntes</a>
+    <a href="#analise">◈ Análise de Dados</a>
     <a href="#dados">⇄ Dados (Backup/Import)</a>
     <a href="#impressao">🖨 Impressão</a>
   </nav>
@@ -232,6 +233,30 @@ tr:hover td{background:#faf6ec}
   </div>
   <div class="panel"><h2>Contas</h2><table id="tblContas"></table></div>
   <div class="panel"><h2>Movimentos</h2><table id="tblMov"></table></div>
+</section>
+
+<!-- ANÁLISE DE DADOS -->
+<section class="view" id="v-analise">
+  <h1 style="margin-bottom:18px">Análise de Dados</h1>
+  <div class="panel">
+    <h2>Filtros & relatórios</h2>
+    <div class="row">
+      <div><label>De</label><input type="date" id="anDe" onchange="renderAnalise()"></div>
+      <div><label>Até</label><input type="date" id="anAte" onchange="renderAnalise()"></div>
+      <div style="flex:2"><label>Utente</label><select id="anUt" onchange="renderAnalise()"></select></div>
+      <div style="align-self:flex-end"><button onclick="anLimpar()">Limpar filtros</button></div>
+    </div>
+    <div class="toolbar" style="margin-top:10px">
+      <button class="primary" onclick="printRelatorioTecnico()">🖨 Relatório Técnico Global</button>
+      <button onclick="printRelatorioTecnico(true)">🖨 Relatório Técnico do Utente (personalizado)</button>
+    </div>
+  </div>
+  <div class="cards" id="anKpi"></div>
+  <div class="panel"><h2>Evolução mensal</h2><div class="bars" id="anChart"></div><div style="height:22px"></div><div id="anTblMes"></div></div>
+  <div class="grid2">
+    <div class="panel"><h2>Utentes com mais consultas</h2><div id="anTopUtentes"></div></div>
+    <div class="panel"><h2>Análise empírica dos relatórios de sessão</h2><div id="anRelatorios"></div></div>
+  </div>
 </section>
 
 <!-- DADOS -->
@@ -1084,16 +1109,172 @@ function delRec(coll,id){
   }
   db[coll]=db[coll].filter(x=>x.id!==id);save();renderAll();toast('Registo eliminado.');
 }
+/* ==== ANÁLISE DE DADOS ==== */
+/* Termos irrelevantes ignorados na análise dos relatórios */
+const AN_STOP=new Set(('de da do das dos e ou a o as os um uma uns umas em no na nos nas com sem por para sobre entre que se ao aos à às mais menos muito pouco já não sim ser estar ter haver fazer esta este isto isso aquilo ele ela eles elas lhe lhes me te nos vos meu minha seu sua nossa vossa como quando onde qual quais quanto porque pois ainda também após até desde durante cada todo toda todos todas outro outra mesma mesmo sessão sessoes reiki utente hora estado feito estava ficou muito bem'.split(' ')));
+/* Temas clínicos procurados nos relatórios (abordagem empírica: contagem de ocorrências) */
+const AN_TEMAS={
+ 'Relaxamento / calma':['relax','calm','tranquil','seren','solto','leveza'],
+ 'Ansiedade / stress':['ansi','stress','nervos','agitac','preocupac','medo','angusti','tension'],
+ 'Dor / desconforto':['dor','dores','muscular','costas','lombar','cervical','articul','cabeca','enxaqueca','formigueiro'],
+ 'Sono':['sono','dorm','insomni','adormec','despertar'],
+ 'Energia / vitalidade':['energia','vitalidad','disposicao','cansac','fadiga','exaust'],
+ 'Emoções':['emoc','chorou','chorar','tristeza','alegri','gratid','saudade','raiva','frustra','desbloqueio'],
+ 'Tensão / rigidez':['tens','rigid','contratur','encolhid','resist'],
+ 'Respiração':['respir','falta de ar','apneia']
+};
+function anSessoes(){
+  const de=$p('anDe')?.value||'', ate=$p('anAte')?.value||'', ut=$p('anUt')?.value||'';
+  return db.sessoes.filter(s=>
+    (!de||(s.data||'')>=de)&&(!ate||(s.data||'')<=ate)&&(!ut||s.utenteId===ut)
+  ).sort((a,b)=>(a.data||'').localeCompare(b.data||''));
+}
+function anMesesAtivos(ss){
+  const ms=[...new Set(ss.map(s=>monthOf(s.data)).filter(Boolean))].sort();
+  return {ms, n:ms.length};
+}
+function anRelatorios(ss){
+  return ss.filter(s=>s.descricao&&!/importado do excel/i.test(s.descricao)&&s.descricao.trim().length>10);
+}
+function anTemasContados(reps){
+  const out={};
+  for(const [tema,keys] of Object.entries(AN_TEMAS)){
+    let n=0;
+    for(const r of reps){const t=norm(r.descricao);if(keys.some(k=>t.includes(norm(k))))n++;}
+    out[tema]=n;
+  }
+  return Object.fromEntries(Object.entries(out).sort((a,b)=>b[1]-a[1]));
+}
+function anPalavras(reps,top){
+  const f={};
+  for(const r of reps){
+    for(const w of norm(r.descricao).split(/[^a-zà-ÿ0-9]+/)){
+      if(w.length<5||AN_STOP.has(w)||/^\d+$/.test(w))continue;
+      f[w]=(f[w]||0)+1;
+    }
+  }
+  return Object.entries(f).sort((a,b)=>b[1]-a[1]).slice(0,top);
+}
+function anLimpar(){
+  if($p('anDe'))$p('anDe').value='';
+  if($p('anAte'))$p('anAte').value='';
+  if($p('anUt'))$p('anUt').value='';
+  renderAnalise();
+}
+function renderAnalise(){
+  const sel=$p('anUt'); if(!sel)return;
+  const prev=sel.value;
+  sel.innerHTML='<option value="">Todos os utentes</option>'+
+    [...db.utentes].sort((a,b)=>a.nome.localeCompare(b.nome,'pt')).map(u=>`<option value="${u.id}" ${u.id===prev?'selected':''}>${esc(u.nome)}</option>`).join('');
+  const ss=anSessoes();
+  const pagas=ss.filter(s=>s.pago);
+  const recPagas=pagas.reduce((a,s)=>a+ +s.valor,0);
+  const {ms}=anMesesAtivos(ss);
+  const nMes=ms.length||1;
+  const porUt={};
+  ss.forEach(s=>{const u=porUt[s.utenteId]=(porUt[s.utenteId]||{n:0,val:0,ult:''});u.n++;u.val+=+s.valor||0;if((s.data||'')>u.ult)u.ult=s.data||'';});
+  const top=[...db.utentes].map(u=>({nome:u.nome,...(porUt[u.id]||{n:0,val:0,ult:''}),id:u.id})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
+  const reps=anRelatorios(ss);
+  const temas=anTemasContados(reps);
+  // KPIs
+  const kpi=[
+    ['Consultas no período',ss.length,(ms[0]?fmtDate(ms[0]+'-01')+' → '+(ms[ms.length-1]?fmtDate(ms[ms.length-1]+'-28'):''):'sem dados')],
+    ['Pagas',pagas.length,ss.length?Math.round(pagas.length/ss.length*100)+'% do total':'—'],
+    ['Receita (pago)',eur(recPagas),'média '+eur(pagas.length?recPagas/pagas.length:0)+'/sessão'],
+    ['Média mensal de consultas',(ss.length/nMes).toFixed(1),nMes+' mês(es) com atividade'],
+    ['Média mensal de receita',eur(recPagas/nMes),'valor pago por mês'],
+    ['Utentes distintos',top.length,top[0]?top[0].nome+' lidera com '+top[0].n:'—'],
+    ['Sessões com relatório',reps.length,ss.length?Math.round(reps.length/ss.length*100)+'% das sessões':'—']
+  ];
+  $p('anKpi').innerHTML=kpi.map(k=>`<div class="card"><div class="k">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+  // Evolução mensal
+  const mesAg={};
+  ss.forEach(s=>{const m=monthOf(s.data);if(!m)return;const a=mesAg[m]=mesAg[m]||{n:0,val:0,p:0};a.n++;if(s.pago){a.val+=+s.valor||0;a.p++;}});
+  const meses=Object.keys(mesAg).sort();
+  const mx=Math.max(...meses.map(m=>mesAg[m].val),1);
+  $p('anChart').innerHTML=meses.map(m=>`<div class="b" style="height:${Math.max(2,mesAg[m].val/mx*100)}%" title="${m}: ${mesAg[m].n} sessões"><span>${mesAg[m].val?Math.round(mesAg[m].val):mesAg[m].n}</span><i>${m.slice(5)}/${m.slice(2,4)}</i></div>`).join('')||'<p class="note">Sem dados no período.</p>';
+  $p('anTblMes').innerHTML=table2(['Mês','Consultas','Pagas','Receita paga','Receita média/sessão'],
+    meses.map(m=>[fmtDate(m+'-01'),mesAg[m].n,mesAg[m].p,eur(mesAg[m].val),eur(mesAg[m].val?(mesAg[m].val/mesAg[m].n):0)]));
+  // Top utentes
+  $p('anTopUtentes').innerHTML=table2(['Utente','Consultas','Receita','Última sessão'],
+    top.slice(0,10).map(u=>[esc(u.nome),u.n,eur(u.val),fmtDate(u.ult)]))||'<p class="note">Sem consultas no período.</p>';
+  // Relatórios
+  const totalReps=reps.length||1;
+  const temasHtml=table2(['Tema observado','Sessões','% dos relatórios'],
+    Object.entries(temas).map(([t,n])=>[t,n,(n/totalReps*100).toFixed(0)+'%']));
+  const palHtml=anPalavras(reps,12).map(([w,n])=>`<span class="chip">${esc(w)} · ${n}</span>`).join(' ');
+  $p('anRelatorios').innerHTML=
+    `<p class="note">Análise empírica de ${reps.length} relatório(s) de sessão (contagem de ocorrências de temas e termos).</p>`+
+    temasHtml+
+    `<h2 style="margin-top:14px">Termos mais frequentes</h2><p>${palHtml||'<span class="note">Sem relatórios com texto suficiente.</span>'}</p>`;
+}
+/* Relatório técnico imprimível (global ou personalizado por utente), com logotipo */
+function printRelatorioTecnico(personalizado){
+  const ss=anSessoes();
+  if(!ss.length)return alert('Sem sessões no período/filtros escolhidos.');
+  const ut=$p('anUt')?.value||'';
+  if(personalizado&&!ut)return alert('Escolha primeiro um utente no filtro para o relatório personalizado.');
+  const titulo=personalizado?('Relatório Técnico — '+(find(db.utentes,ut)?.nome||'')):'Relatório Técnico Global';
+  const de=$p('anDe')?.value, ate=$p('anAte')?.value;
+  const pagas=ss.filter(s=>s.pago);
+  const recPagas=pagas.reduce((a,s)=>a+ +s.valor,0);
+  const {ms}=anMesesAtivos(ss);
+  const nMes=ms.length||1;
+  const reps=anRelatorios(ss);
+  const temas=anTemasContados(reps);
+  const porUt={};
+  ss.forEach(s=>{const u=porUt[s.utenteId]=(porUt[s.utenteId]||{n:0,val:0});u.n++;u.val+=+s.valor||0;});
+  const top=Object.entries(porUt).map(([id,v])=>({nome:find(db.utentes,id)?.nome||'—',...v})).sort((a,b)=>b.n-a.n);
+  const totalReps=reps.length||1;
+  let html='<div class="pr-a4">'+prHead()+
+   '<div style="text-align:right;font-size:11px;color:#555">'+esc(titulo)+' · emitido em '+fmtDate(today())+'</div>'+
+   '<h3 style="margin:6mm 0 4mm">'+esc(titulo)+'</h3>'+
+   '<p style="font-size:12px">Período analisado: <b>'+(de?fmtDate(de):'início')+'</b> a <b>'+(ate?fmtDate(ate):fmtDate(today()))+'</b>'+
+   (personalizado?' · Utente: <b>'+esc(find(db.utentes,ut)?.nome||'')+'</b>':' · '+ss.length+' sessões de '+top.length+' utentes')+'</p>'+
+   '<h4 style="margin:5mm 0 2mm;font-size:13px">1. Síntese quantitativa</h4>'+
+   '<table style="width:100%;font-size:11.5px;border-collapse:collapse">'+
+   [['Sessões realizadas',ss.length],['Sessões pagas',pagas.length+' ('+(ss.length?Math.round(pagas.length/ss.length*100):0)+'%)'],
+    ['Receita recebida',eur(recPagas)],['Valor médio por sessão paga',eur(pagas.length?recPagas/pagas.length:0)],
+    ['Meses com atividade',nMes],['Média mensal de sessões',(ss.length/nMes).toFixed(1)],
+    ['Média mensal de receita',eur(recPagas/nMes)],['Sessões com relatório técnico',reps.length]]
+    .map(r=>'<tr><td style="padding:2mm;border-bottom:1px solid #eee">'+r[0]+'</td><td style="padding:2mm;border-bottom:1px solid #eee;text-align:right"><b>'+r[1]+'</b></td></tr>').join('')+
+   '</table>';
+  if(!personalizado&&top.length){
+    html+='<h4 style="margin:5mm 0 2mm;font-size:13px">2. Utentes com mais consultas</h4>'+
+     '<table style="width:100%;font-size:11.5px;border-collapse:collapse"><tr><th style="text-align:left;padding:1.5mm;border-bottom:1px solid #999">Utente</th><th style="padding:1.5mm;border-bottom:1px solid #999">Consultas</th><th style="padding:1.5mm;border-bottom:1px solid #999">Receita</th></tr>'+
+     top.slice(0,10).map(u=>'<tr><td style="padding:1.5mm">'+esc(u.nome)+'</td><td style="text-align:center">'+u.n+'</td><td style="text-align:right">'+eur(u.val)+'</td></tr>').join('')+'</table>';
+  }
+  html+='<h4 style="margin:5mm 0 2mm;font-size:13px">'+(personalizado?'2':'3')+'. Abordagem empírica dos relatórios de sessão</h4>'+
+   '<p style="font-size:11px;color:#555">Metodologia: contagem de menções a temas clínicos nos relatórios escritos das sessões ('+reps.length+' relatórios analisados).</p>'+
+   '<table style="width:100%;font-size:11.5px;border-collapse:collapse">'+
+   Object.entries(temas).filter(([,n])=>n>0).map(([t,n])=>'<tr><td style="padding:2mm;border-bottom:1px solid #eee">'+esc(t)+'</td><td style="padding:2mm;border-bottom:1px solid #eee;text-align:right">'+n+' sessões ('+(n/totalReps*100).toFixed(0)+'%)</td></tr>').join('')+'</table>';
+  if(personalizado){
+    html+='<h4 style="margin:5mm 0 2mm;font-size:13px">3. Histórico das sessões</h4>'+
+     '<table style="width:100%;font-size:10.5px;border-collapse:collapse"><tr><th style="text-align:left;padding:1.5mm;border-bottom:1px solid #999">Data</th><th style="padding:1.5mm;border-bottom:1px solid #999">Tipo</th><th style="padding:1.5mm;border-bottom:1px solid #999">Valor</th></tr>'+
+     ss.map(s=>'<tr><td style="padding:1.5mm">'+fmtDate(s.data)+(s.pago?'':' (não paga)')+'</td><td style="text-align:center">'+esc(s.tipo||'Reiki')+'</td><td style="text-align:right">'+eur(s.valor)+'</td></tr>').join('')+'</table>';
+    const rels=ss.filter(s=>s.descricao&&!/importado do excel/i.test(s.descricao));
+    if(rels.length){
+      html+='<h4 style="margin:5mm 0 2mm;font-size:13px">4. Notas dos relatórios</h4>'+
+       rels.map(s=>'<p style="font-size:10.5px;margin:2mm 0"><b>'+fmtDate(s.data)+':</b> '+esc(s.descricao)+'</p>').join('');
+    }
+  }
+  html+='<div style="min-height:22mm"></div>'+
+   '<p style="font-size:11px;color:#555">Conclusões: verificar padrões acima; recomenda-se a revisão periódica dos temas recorrentes para orientar o plano terapêutico.</p>'+
+   '<div style="display:flex;justify-content:space-between;gap:8mm;margin-top:10mm"><div class="sig">'+esc(prD().nome)+'</div><div class="sig">Assinatura</div></div>'+
+   '<div class="pr-foot">'+esc(prD().nome)+' · '+esc(prD().tel)+' · '+esc(prD().email)+' · '+esc(prD().endereco)+'</div></div>';
+  doPrint(html);
+}
+
 function renderAll(){
   renderDashboard();renderUtentes();renderAlunos();renderCursos();renderMat();
-  renderCont();renderContas();renderBib();renderStats();
+  renderCont();renderContas();renderBib();renderStats();renderAnalise();
 }
 document.getElementById('fUtente').oninput=renderUtentes;
 renderAll();
 /* ==== VERSÃO DA APP (rodapé) ==== */
-const APP_VERSION='2.12 — 30/11/2026';
+const APP_VERSION='2.13 — 17/12/2026';
 const APP_CHANGES=[
- 'v2.12 (30/11/2026): comissões da Biblioteca calculadas sobre o valor recebido (despesas da categoria "Matrículas" são deduzidas da base)',
+ 'v2.13 (17/12/2026): novo painel "Análise de Dados" (filtros por período e utente, totais, médias mensais, top utentes, análise empírica dos relatórios) e relatório técnico global/personalizado imprimível com logotipo',
  'v2.3 (20/11/2026): sem lançamentos automáticos na conta da Biblioteca; depósitos apenas manuais',
  'v2.2 (20/11/2026): excesso entregado à Biblioteca passou a ser informado no Painel e Contabilidade',
  'v2.1 (20/11/2026): comissão da Biblioteca calculada com 25% de sessões + formações pagas; "pago" = saldo da conta corrente da Biblioteca',
